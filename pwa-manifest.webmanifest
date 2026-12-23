@@ -1,0 +1,25 @@
+{
+  "name": "南山 すうじの森（家庭版）",
+  "short_name": "すうじの森",
+  "id": "/nanzan-suji-no-mori-home/index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "ja",
+  "background_color": "#f4f7ef",
+  "theme_color": "#194d43",
+  "icons": [
+    {
+      "src": "pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
