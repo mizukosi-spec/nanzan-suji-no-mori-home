@@ -9,6 +9,7 @@ const style=document.createElement('style');
 style.textContent=`
 #forest-opening{position:fixed;inset:0;z-index:900;background:#103b30;overflow:auto;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #forest-opening[hidden]{display:none!important}
+html.forest-opening-active,html.forest-opening-active body{overflow:hidden!important}
 #forest-opening .cover{position:relative;width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*941/1672));aspect-ratio:941/1672;max-width:941px;margin:auto}
 #forest-opening .artwork{display:block;width:100%;height:100%;overflow:hidden}
 #forest-opening .artwork img{display:block;width:100%;height:auto;pointer-events:none}
@@ -22,8 +23,8 @@ style.textContent=`
 #forest-opening .fallback button{display:block;width:100%;min-height:44px;margin:8px 0;color:#123629;background:#fff8e8;border:1px solid #a68b42}
 #forest-opening.bad-image .cover{display:none}#forest-opening.bad-image .fallback{display:block}
 @media(max-width:650px) and (orientation:portrait){#forest-opening .cover{min-width:min(100%,320px)}}
-@media(orientation:landscape) and (min-width:660px){
- #forest-opening .cover{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(245px,.85fr);gap:clamp(14px,3vw,36px);align-items:center;width:min(94vw,calc((100dvh - 32px)*1.45),1120px);max-width:none;aspect-ratio:auto;padding:12px}
+@media(orientation:landscape) and (min-width:480px){
+ #forest-opening .cover{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(195px,.85fr);gap:clamp(14px,3vw,36px);align-items:center;width:min(94vw,calc((100dvh - 32px)*1.45),1120px);max-width:none;aspect-ratio:auto;padding:12px}
  #forest-opening .artwork{aspect-ratio:941/1052;height:auto;border:3px solid #dfb74f;border-radius:5px}
  #forest-opening .artwork img{width:100%;height:auto}
  #forest-opening .menu{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,1.35vh,12px);align-items:stretch}
@@ -54,12 +55,12 @@ const allowed=()=>!document.documentElement.dataset.schoolHolidayGate && (typeof
 const previous=new Map();
 function lock(){for(const el of shell.children){if(el===root||el===guide||el.tagName==='SCRIPT'||el.tagName==='DIALOG')continue;if('inert' in el&&!previous.has(el)){previous.set(el,el.inert);el.inert=true;}}}
 function unlock(){for(const [el,old] of previous){el.inert=old;}previous.clear()}
-function openGame(action){if(!allowed())return;try{if(action==='guide'){if(!guide.open)guide.showModal();return;}const fn={start:()=>home(),continue:()=>state.pending?resume():home(),load:()=>saveFilesPage(),settings:()=>settings()}[action];if(!fn)return;root.hidden=true;unlock();fn();}catch(err){root.hidden=false;lock();console.error('Opening action:',err);}}
+function openGame(action){if(!allowed())return;try{if(action==='guide'){if(!guide.open)guide.showModal();return;}const fn={start:()=>home(),continue:()=>state.pending?resume():home(),load:()=>saveFilesPage(),settings:()=>settings()}[action];if(!fn)return;root.hidden=true;document.documentElement.classList.remove('forest-opening-active');unlock();fn();}catch(err){root.hidden=false;document.documentElement.classList.add('forest-opening-active');lock();console.error('Opening action:',err);}}
 const menu=[['start','はじめから',6.9,63,86,7.7],['continue','つづきから',6.9,71.7,86,6.8],['load','記録を読みこむ',6.9,79.3,86,6.8],['guide','遊び方',7.5,86.8,42,7.2],['settings','設定',50.7,86.8,41.4,7.2]];
 const fallback=document.createElement('div');fallback.className='fallback';fallback.innerHTML='<h2>南山 すうじの森</h2><p>計算の力で、森を育てよう！</p>';
 for(const [action,label,x,y,w,h] of menu){const b=document.createElement('button');b.type='button';b.className='hit';b.textContent=label;b.setAttribute('aria-label',label);b.dataset.openingAction=action;b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';b.addEventListener('click',()=>openGame(action));menuWrap.append(b);const alt=document.createElement('button');alt.type='button';alt.textContent=label;alt.dataset.openingAction=action;alt.addEventListener('click',()=>openGame(action));fallback.append(alt);}
 const version=document.createElement('div');version.className='opening-version';version.textContent='Ver.'+VERSION;menuWrap.append(version);
-root.append(cover,fallback);shell.append(root,guide);lock();
+root.append(cover,fallback);shell.append(root,guide);document.documentElement.classList.add('forest-opening-active');lock();
 if(shell!==document.body){const observer=new MutationObserver(()=>{if((shell.hidden||document.documentElement.dataset.schoolHolidayGate)&&guide.open)guide.close()});observer.observe(shell,{attributes:true,attributeFilter:['hidden','inert']});observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-school-holiday-gate']})}
 window.addEventListener('keydown',e=>{if(root.hidden||!allowed()||guide.open)return;if(e.key==='Enter'&&(!e.target.closest?.('button')||!root.contains(e.target))){e.preventDefault();e.stopImmediatePropagation();openGame('start');return;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();const buttons=Array.from(root.querySelectorAll(root.classList.contains('bad-image')?'.fallback button':'.hit'));let i=buttons.indexOf(document.activeElement);const delta=e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1;buttons[(i<0?0:(i+delta+buttons.length)%buttons.length)]?.focus({preventScroll:true});return}if(/^\d$/.test(e.key)||e.key==='Backspace'||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();}},true);
 })();
