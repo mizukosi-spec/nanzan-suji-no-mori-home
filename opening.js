@@ -1,4 +1,4 @@
-/* Ver.1.2.4: opening screen only. Existing game state, saves and controls untouched. */
+/* Ver.1.2.5: opening screen only. Existing game state, saves and controls untouched. */
 (() => {
 'use strict';
 if(document.getElementById('forest-opening'))return;
@@ -48,7 +48,7 @@ const img=document.createElement('img');img.src=asset;img.alt='南山 すうじ�
 img.addEventListener('error',()=>root.classList.add('bad-image'));artWrap.append(img);cover.append(artWrap);
 const menuWrap=document.createElement('div');menuWrap.className='menu';cover.append(menuWrap);
 const guide=document.createElement('dialog');guide.id='forest-opening-guide';guide.setAttribute('aria-labelledby','forest-opening-guide-title');
-guide.innerHTML='<h2 id="forest-opening-guide-title">遊び方</h2><ol><li>たし算・ひき算・かけ算から選ぼう。</li><li>10・25・50・100マスから自分に合うコースを選ぼう。</li><li>数字キーまたは画面の数字ボタンで答えよう。Backspaceで訂正できるよ。</li><li>練習で集めたポイントをカードや森の発展に使おう。</li></ol><p>途中の練習は「つづきから」で再開できます。</p><button type="button">もどる</button>';
+guide.innerHTML='<h2 id="forest-opening-guide-title">遊び方</h2><ol><li>たし算・ひき算・かけ算から選ぼう。</li><li>10・25・50・100マスから自分に合うコースを選ぼう。</li><li>数字キーまたは画面の数字ボタンで答えよう。Backspaceで訂正できるよ。</li><li>学習条件を達成するとモンスター・カード・施設を手に入れられるよ。仲間は正解1問につき1 XPで進化するよ。</li></ol><p>途中の練習は「つづきから」で再開できます。</p><button type="button">もどる</button>';
 guide.querySelector('button').addEventListener('click',()=>guide.close());
 guide.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Backspace'){e.preventDefault();guide.close()}});
 const allowed=()=>!document.documentElement.dataset.schoolHolidayGate && (typeof window.nanzanLessonAllowed!=='function'||window.nanzanLessonAllowed())&&(typeof window.SchoolUpdateAllowed!=='function'||window.SchoolUpdateAllowed());
